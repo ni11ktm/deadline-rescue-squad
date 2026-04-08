@@ -45,6 +45,37 @@ _planner      = RescuePlanningAgent()
 _executor     = ExecutionAgent()
 
 
+def _fallback_plan(tasks: list[dict], user_message: str) -> dict:
+    """
+    Deterministic rescue-plan fallback when LLM fails or is rate-limited.
+    Ensures the UI still gets a usable, non-empty plan for demos/submission.
+    """
+    selected = tasks[:5] if tasks else [{"title": "Review your top pending task", "estimated_hours": 1}]
+    steps = []
+    for i, t in enumerate(selected, start=1):
+        duration = t.get("estimated_hours") if isinstance(t.get("estimated_hours"), (int, float)) else 1.5
+        steps.append(
+            {
+                "day_number": i,
+                "time_block": "09:00-11:00",
+                "action": f"Focus on: {t.get('title', 'Important pending task')}",
+                "duration_hours": max(1.0, float(duration)),
+                "notes": "Fallback plan generated due to temporary AI quota/rate-limit.",
+            }
+        )
+
+    critical_actions = [f"Start {s['action'].replace('Focus on: ', '')}" for s in steps[:3]]
+    return {
+        "summary": (
+            "Fallback rescue plan generated successfully. "
+            f"Prioritize these steps to recover your week. User context: {user_message[:120]}"
+        ),
+        "steps": steps,
+        "critical_actions": critical_actions,
+        "calendar_blocks_to_create": [],
+    }
+
+
 class Orchestrator:
 
     def run(self, *, user_id, user_message, db: Session,
@@ -181,10 +212,12 @@ class Orchestrator:
                 _ok("rescue_planning_agent", plan_raw.get("summary", "")[:80])
             else:
                 _err("rescue_planning_agent", "LLM returned empty plan (rate limit or quota)")
+                plan_raw = _fallback_plan(all_tasks, user_message)
+                _ok("rescue_planning_fallback", f"{len(plan_raw.get('steps', []))} fallback steps")
         except Exception as exc:
             _err("rescue_planning_agent", exc)
-            plan_raw = {"summary": "Plan generation failed.", "steps": [],
-                        "critical_actions": [], "calendar_blocks_to_create": []}
+            plan_raw = _fallback_plan(all_tasks, user_message)
+            _ok("rescue_planning_fallback", f"{len(plan_raw.get('steps', []))} fallback steps")
 
         # ── PHASE 5: Persist + ExecutionAgent ─────────────────────────────────
         steps_db = [

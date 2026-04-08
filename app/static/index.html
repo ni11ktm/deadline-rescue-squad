@@ -237,6 +237,7 @@
     .chip:hover { transform: translateY(-1px); }
     .chip.pending { background: rgba(0,200,150,0.08); border: 1px solid rgba(0,200,150,0.3); color: var(--green); }
     .chip.ok  { background: rgba(0,150,110,0.15); border: 1px solid rgba(0,200,150,0.4); color: #6EE7B7; }
+    .chip.warn { background: rgba(184,134,11,0.18); border: 1px solid rgba(184,134,11,0.45); color: #FDE68A; }
     .chip.err { background: rgba(127,29,29,0.25); border: 1px solid rgba(220,38,38,0.4); color: #FCA5A5; }
 
     /* ══════════════════════════════
@@ -509,10 +510,15 @@
     const steps = plan.steps || [];
 
     // Agent chips
+    const rescueFailed = trace.some(a => a.agent === 'rescue_planning_agent' && a.status !== 'ok');
+    const fallbackOk = trace.some(a => a.agent === 'rescue_planning_fallback' && a.status === 'ok');
     document.getElementById('traceContainer').innerHTML = trace.map(a => {
-      const cls = a.status === 'ok' ? 'ok' : 'err';
-      const ico = a.status === 'ok' ? '✓' : '✗';
-      const lbl = a.agent.replace(/_/g,' ').replace('agent','').trim();
+      const isRescuePrimary = a.agent === 'rescue_planning_agent';
+      const asWarn = isRescuePrimary && rescueFailed && fallbackOk;
+      const cls = asWarn ? 'warn' : (a.status === 'ok' ? 'ok' : 'err');
+      const ico = asWarn ? '⚠' : (a.status === 'ok' ? '✓' : '✗');
+      let lbl = a.agent.replace(/_/g,' ').replace('agent','').trim();
+      if (asWarn) lbl = 'rescue planning (fallback used)';
       return `<div class="chip ${cls}">${ico} ${lbl}</div>`;
     }).join('') || '<div class="chip pending">No trace data</div>';
 
