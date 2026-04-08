@@ -1,0 +1,39 @@
+# Environment
+.env
+*.env
+
+# Tokens (contains OAuth secrets)
+tokens/
+tokens/*.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# DB
+*.db
+*.sqlite3
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+.dockerignore
+
+# Colab outputs
+*.ipynb_checkpoints/

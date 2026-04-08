@@ -1,0 +1,32 @@
+# ── Web framework ─────────────────────────────────────────────────────────────
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+python-multipart==0.0.12
+
+# ── Database ───────────────────────────────────────────────────────────────────
+sqlalchemy==2.0.36
+# Uncomment for Cloud Run / Cloud SQL:
+# psycopg2-binary==2.9.10
+
+# ── Config ─────────────────────────────────────────────────────────────────────
+pydantic==2.10.3
+pydantic-settings==2.6.1
+pydantic[email]
+python-dotenv==1.0.1
+
+# ── Google Gemini (AI Studio) ──────────────────────────────────────────────────
+google-generativeai==0.8.3
+
+# ── Google APIs ────────────────────────────────────────────────────────────────
+google-auth==2.37.0
+google-auth-oauthlib==1.2.1
+google-auth-httplib2==0.2.0
+google-api-python-client==2.154.0
+google-cloud-secret-manager==2.21.0   # optional, for Cloud Run secrets
+
+# ── HTTP ───────────────────────────────────────────────────────────────────────
+httpx==0.28.1
+
+# ── Utilities ──────────────────────────────────────────────────────────────────
+python-dateutil==2.9.0
+aiofiles==24.1.0
